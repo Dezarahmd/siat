@@ -2,7 +2,7 @@
 
 Berkas ini adalah panduan kerja bagi AI coding agent (Claude Code, Codex, Cursor, dan sejenisnya) yang mengerjakan **SIAT (Sistem Informasi Pengelolaan dan Pemantauan Aset Teknologi Informasi)**. Letakkan di **root repo**. Baca seluruhnya sebelum mengubah kode.
 
-Versi 2.0 | Status: Draft
+Versi 2.1 | Status: Draft
 
 ---
 
@@ -66,7 +66,7 @@ siat/
 │       ├── index.css             # Tailwind + token tema
 │       └── main.jsx
 ├── supabase/
-│   ├── config.toml
+│   ├── config.jsonc
 │   ├── migrations/               # skema, fungsi, RLS, jadwal (berurutan, di-commit)
 │   ├── functions/admin-users/    # Edge Function (Deno)
 │   ├── tests/                    # tes pgTAP
