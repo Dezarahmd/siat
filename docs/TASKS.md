@@ -133,10 +133,10 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 
 *Milestone 1 dan 2. Referensi: `TECH_STACK.md` bagian 12 dan 13, `DATABASE.md` bagian 10 dan 11.*
 
-- [ ] **T0.1** [M] [S] Buat repo Git dan struktur `siat/` (`client/`, `supabase/`, `scripts/`, `docs/`)
+- [X] **T0.1** [M] [S] Buat repo Git dan struktur `siat/` (`client/`, `supabase/`, `scripts/`, `docs/`)
   Ref: TECH_STACK 8
   Selesai jika: `.gitignore` mengecualikan `node_modules`, `.env*`, `scripts/.env`, `supabase/.temp`; tujuh dokumen perencanaan (PRD, TECH_STACK, ARCHITECTURE, DATABASE, API, DESIGN, TASKS) ada di `docs/`; `AGENTS.md` ada di root repo; `README.md` berisi cara menjalankan.
-- [ ] **T0.2** [M] [S] Pasang Node.js LTS, Docker Desktop, Supabase CLI, dan ekstensi VS Code (ESLint, Prettier, Tailwind CSS IntelliSense)
+- [X] **T0.2** [M] [S] Pasang Node.js LTS, Docker Desktop, Supabase CLI, dan ekstensi VS Code (ESLint, Prettier, Tailwind CSS IntelliSense)
   Selesai jika: `node -v`, `docker ps`, dan `npx supabase --version` berhasil.
 - [ ] **T0.3** [M] [S] `supabase init` dan `supabase start`, atur `supabase/config.toml` (sign-up dimatikan di `[auth]` dan `[auth.email]`, `jwt_expiry = 3600`, `site_url` ke `http://localhost:5173`), buat `client/.env.local`
   Ref: TECH_STACK 12, 13
@@ -543,7 +543,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 0 | Belum mulai | |
+| 0. Persiapan dan setup | 9 | 2 | Sedang berjalan | T0.1 dan T0.2 selesai|
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
@@ -556,4 +556,4 @@ Perbarui tabel ini setiap selesai satu fase.
 | 10. Fitur opsional | 5 | 0 | Belum mulai | |
 | 11. Pengujian dan perbaikan | 9 | 0 | Belum mulai | |
 | 12. Deploy, dokumentasi, demo | 9 | 0 | Belum mulai | |
-| **Total** | **102** | **0** | | |
+| **Total** | **102** | **2** | | |
