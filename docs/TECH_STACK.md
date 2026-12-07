@@ -2,7 +2,7 @@
 
 Dokumen ini berisi tech stack SIAT berdasarkan `PRD.md`: **React** sebagai frontend, **Supabase** sebagai backend, **Tailwind CSS + shadcn/ui** untuk tampilan, dan **JavaScript biasa** (tanpa TypeScript).
 
-Versi 2.0 | Status: Draft
+Versi 2.1 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan), `ARCHITECTURE.md` (arsitektur SPA + Supabase, alur, scheduler), `DATABASE.md` (kamus data, RLS, fungsi SQL, seeder), `API.md` (kontrak data, RPC, dan Edge Function), `DESIGN.md` (desain antarmuka dan token tema), dan `TASKS.md` (urutan dan rincian pengerjaan). Dokumen ini fokus pada **pilihan teknologi** dan cara setup.
 
@@ -156,7 +156,7 @@ siat/
 │   │   └── main.jsx
 │   └── package.json
 ├── supabase/
-│   ├── config.toml              # konfigurasi Auth, Storage, Edge Function
+│   ├── config.jsonc              # konfigurasi Auth, Storage, Edge Function
 │   ├── migrations/              # skema, fungsi, RLS, jadwal (berurutan, di-commit)
 │   ├── functions/
 │   │   └── admin-users/         # Edge Function (Deno)
