@@ -141,7 +141,7 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 - [X] **T0.3** [M] [S] `supabase init` dan `supabase start`, atur `supabase/config.jsonc` (`auth.enable_signup = false`, `auth.email.enabled = true`, `auth.enable_anonymous_sign_ins = false`, `auth.jwt_expiry = 3600`, `auth.site_url` dan `auth.additional_redirect_urls` ke `http://localhost:5173`), buat `client/.env.local`
   Ref: TECH_STACK 12, 13
   Selesai jika: Studio terbuka di `http://127.0.0.1:54323` dan `VITE_SUPABASE_URL` serta `VITE_SUPABASE_ANON_KEY` terisi dari `supabase status`.
-- [ ] **T0.4** [M] [S] Buat proyek Supabase cloud (satu untuk demo) dan hubungkan dengan `supabase link`; matikan "Allow new users to sign up"
+- [X] **T0.4** [M] [S] Buat proyek Supabase cloud (satu untuk demo) dan hubungkan dengan `supabase link`; matikan "Allow new users to sign up"
   Ref: ARCH 17
   Selesai jika: `supabase link` berhasil dan pengaturan Auth sesuai.
 - [ ] **T0.5** [M] [S] Inisialisasi client: `npm create vite@latest client -- --template react`, pasang Tailwind v4 (`@tailwindcss/vite`), alias `@` di `vite.config.js` dan `jsconfig.json`
@@ -543,7 +543,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 3 | Sedang berjalan | T0.1–T0.3 selesai |
+| 0. Persiapan dan setup | 9 | 4 | Sedang berjalan | T0.1–T0.4 selesai |
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
@@ -556,4 +556,4 @@ Perbarui tabel ini setiap selesai satu fase.
 | 10. Fitur opsional | 5 | 0 | Belum mulai | |
 | 11. Pengujian dan perbaikan | 9 | 0 | Belum mulai | |
 | 12. Deploy, dokumentasi, demo | 9 | 0 | Belum mulai | |
-| **Total** | **102** | **3** | | |
+| **Total** | **102** | **4** | | |
