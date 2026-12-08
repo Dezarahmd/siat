@@ -543,7 +543,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 4 | Sedang berjalan | T0.1–T0.5 selesai |
+| 0. Persiapan dan setup | 9 | 5 | Sedang berjalan | T0.1–T0.5 selesai |
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
