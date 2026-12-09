@@ -147,7 +147,7 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 - [X] **T0.5** [M] [S] Inisialisasi client: `npm create vite@latest client -- --template react`, pasang Tailwind v4 (`@tailwindcss/vite`), alias `@` di `vite.config.js` dan `jsconfig.json`
   Ref: TECH_STACK 13
   Selesai jika: `npm run dev` menampilkan halaman dengan kelas Tailwind berfungsi.
-- [ ] **T0.6** [M] [S] `npx shadcn@latest init` (JavaScript, `"tsx": false`), tambahkan komponen dasar, dan pasang dependensi pustaka (supabase-js, React Router, TanStack Query, React Hook Form, Zod, lucide-react, date-fns)
+- [X] **T0.6** [M] [S] `npx shadcn@latest init` (JavaScript, `"tsx": false`), tambahkan komponen dasar, dan pasang dependensi pustaka (supabase-js, React Router, TanStack Query, React Hook Form, Zod, lucide-react, date-fns)
   Ref: TECH_STACK 3, 13
   Selesai jika: `Button` dan `Input` shadcn tampil dan `components.json` memuat `"tsx": false`.
 - [ ] **T0.7** [S] [S] Pasang ESLint (plus `jsx-a11y`) dan Prettier (plus `prettier-plugin-tailwindcss`) di client
@@ -543,7 +543,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 5 | Sedang berjalan | T0.1–T0.5 selesai |
+| 0. Persiapan dan setup | 9 | 6 | Sedang berjalan | T0.1–T0.6 selesai |
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
@@ -556,4 +556,4 @@ Perbarui tabel ini setiap selesai satu fase.
 | 10. Fitur opsional | 5 | 0 | Belum mulai | |
 | 11. Pengujian dan perbaikan | 9 | 0 | Belum mulai | |
 | 12. Deploy, dokumentasi, demo | 9 | 0 | Belum mulai | |
-| **Total** | **102** | **5** | | |
+| **Total** | **102** | **6** | | |
