@@ -154,9 +154,10 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
   Ref: AGENTS 4, 5, 11; TECH_STACK 9; DESIGN 10
   Selesai jika: skrip `lint`, `format`, dan `format:check` berjalan; pengurutan class Tailwind CSS v4 berfungsi; production build, UI regression, HMR, dan formatter VS Code lolos; environment files tetap aman.
   Catatan: `eslint-plugin-jsx-a11y` ditunda sampai tersedia versi yang kompatibel dengan ESLint yang masih didukung. Standar aksesibilitas tetap berlaku.
-- [ ] **T0.8** [M] [M] Buat use case diagram dan alur kerja (untuk laporan kuliah)
+- [X] **T0.8** [M] [M] Buat use case diagram dan alur kerja (untuk laporan kuliah)
   Ref: PRD 11 (tahap Desain), PRD 7
   Selesai jika: diagram use case untuk Admin dan Staf TI dan dua alur utama (peminjaman, kerusakan) tersimpan di `docs/`.
+  Catatan: Skipped berdasarkan persetujuan pengguna (PC-005). Pembuatan diagram tidak diperlukan.
 - [ ] **T0.9** [S] [M] Buat wireframe atau mockup 5 layar kunci (Login, Dashboard, Daftar Aset, Detail Aset, Peminjaman) di Figma
   Ref: DESIGN 7, 13
   Selesai jika: mockup versi mobile dan desktop tersedia (opsional bila tugas tidak meminta).
@@ -545,7 +546,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 7 | Sedang berjalan | T0.1–T0.7 selesai |
+| 0. Persiapan dan setup | 9 | 8 | Sedang berjalan | T0.1–T0.7 selesai; T0.8 skipped (PC-005) |
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
@@ -558,4 +559,4 @@ Perbarui tabel ini setiap selesai satu fase.
 | 10. Fitur opsional | 5 | 0 | Belum mulai | |
 | 11. Pengujian dan perbaikan | 9 | 0 | Belum mulai | |
 | 12. Deploy, dokumentasi, demo | 9 | 0 | Belum mulai | |
-| **Total** | **102** | **7** | | |
+| **Total** | **102** | **8** | |7 Selesai, 1 Skipped |
