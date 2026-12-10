@@ -1,24 +1,24 @@
-import { useState } from 'react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Separator } from '@/components/ui/separator'
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Separator } from "@/components/ui/separator";
 
 function App() {
-  const [namaAset, setNamaAset] = useState('')
-  const [hasil, setHasil] = useState('')
+  const [namaAset, setNamaAset] = useState("");
+  const [hasil, setHasil] = useState("");
 
   function handleSubmit(event) {
-    event.preventDefault()
-    setHasil(namaAset.trim())
+    event.preventDefault();
+    setHasil(namaAset.trim());
   }
 
   return (
@@ -35,17 +35,14 @@ function App() {
           <CardTitle className="text-3xl">SIAT</CardTitle>
 
           <CardDescription>
-            Sistem Informasi Pengelolaan dan Pemantauan
-            Aset Teknologi Informasi
+            Sistem Informasi Pengelolaan dan Pemantauan Aset Teknologi Informasi
           </CardDescription>
         </CardHeader>
 
         <CardContent className="space-y-4">
           <Separator />
 
-          <h2 className="text-lg font-semibold">
-            Component Smoke Test
-          </h2>
+          <h2 className="text-lg font-semibold">Component Smoke Test</h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
@@ -55,9 +52,7 @@ function App() {
                 id="nama-aset"
                 placeholder="Contoh: Laptop Inventaris"
                 value={namaAset}
-                onChange={(event) =>
-                  setNamaAset(event.target.value)
-                }
+                onChange={(event) => setNamaAset(event.target.value)}
                 required
               />
             </div>
@@ -87,7 +82,7 @@ function App() {
         </CardContent>
       </Card>
     </main>
-  )
+  );
 }
 
-export default App
+export default App;

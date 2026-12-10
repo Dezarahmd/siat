@@ -2,7 +2,7 @@
 
 Daftar tugas implementasi SIAT, disusun dari `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, dan `DESIGN.md`.
 
-Versi 2.1 | Status: Draft
+Versi 2.2 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan dan prioritas), `TECH_STACK.md` (setup), `ARCHITECTURE.md` (urutan pengerjaan bagian 19), `DATABASE.md` (skema, RLS, fungsi, dan seeder), `API.md` (kontrak data dan 22 skenario uji), `DESIGN.md` (antarmuka), `AGENTS.md` (aturan kerja bagi AI coding agent).
 
@@ -150,8 +150,10 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 - [X] **T0.6** [M] [S] `npx shadcn@latest init` (JavaScript, `"tsx": false`), tambahkan komponen dasar, dan pasang dependensi pustaka (supabase-js, React Router, TanStack Query, React Hook Form, Zod, lucide-react, date-fns)
   Ref: TECH_STACK 3, 13
   Selesai jika: `Button` dan `Input` shadcn tampil dan `components.json` memuat `"tsx": false`.
-- [ ] **T0.7** [S] [S] Pasang ESLint (plus `jsx-a11y`) dan Prettier (plus `prettier-plugin-tailwindcss`) di client
-  Selesai jika: skrip `lint` dan `format` jalan.
+- [X] **T0.7** [S] [S] Pertahankan ESLint bawaan Vite dan pasang Prettier (plus `prettier-plugin-tailwindcss`) di client sesuai prinsip Default-First Development (PC-004).
+  Ref: AGENTS 4, 5, 11; TECH_STACK 9; DESIGN 10
+  Selesai jika: skrip `lint`, `format`, dan `format:check` berjalan; pengurutan class Tailwind CSS v4 berfungsi; production build, UI regression, HMR, dan formatter VS Code lolos; environment files tetap aman.
+  Catatan: `eslint-plugin-jsx-a11y` ditunda sampai tersedia versi yang kompatibel dengan ESLint yang masih didukung. Standar aksesibilitas tetap berlaku.
 - [ ] **T0.8** [M] [M] Buat use case diagram dan alur kerja (untuk laporan kuliah)
   Ref: PRD 11 (tahap Desain), PRD 7
   Selesai jika: diagram use case untuk Admin dan Staf TI dan dua alur utama (peminjaman, kerusakan) tersimpan di `docs/`.
@@ -543,7 +545,7 @@ Perbarui tabel ini setiap selesai satu fase.
 
 | Fase | Jumlah tugas | Selesai | Status | Catatan |
 |---|---:|---:|---|---|
-| 0. Persiapan dan setup | 9 | 6 | Sedang berjalan | T0.1–T0.6 selesai |
+| 0. Persiapan dan setup | 9 | 7 | Sedang berjalan | T0.1–T0.7 selesai |
 | 1. Fondasi database dan keamanan | 8 | 0 | Belum mulai | |
 | 2. Fondasi frontend | 9 | 0 | Belum mulai | |
 | 3. Pengguna dan data master | 5 | 0 | Belum mulai | |
@@ -556,4 +558,4 @@ Perbarui tabel ini setiap selesai satu fase.
 | 10. Fitur opsional | 5 | 0 | Belum mulai | |
 | 11. Pengujian dan perbaikan | 9 | 0 | Belum mulai | |
 | 12. Deploy, dokumentasi, demo | 9 | 0 | Belum mulai | |
-| **Total** | **102** | **6** | | |
+| **Total** | **102** | **7** | | |

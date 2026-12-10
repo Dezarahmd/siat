@@ -2,7 +2,7 @@
 
 Dokumen ini berisi tech stack SIAT berdasarkan `PRD.md`: **React** sebagai frontend, **Supabase** sebagai backend, **Tailwind CSS + shadcn/ui** untuk tampilan, dan **JavaScript biasa** (tanpa TypeScript).
 
-Versi 2.1 | Status: Draft
+Versi 2.2 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan), `ARCHITECTURE.md` (arsitektur SPA + Supabase, alur, scheduler), `DATABASE.md` (kamus data, RLS, fungsi SQL, seeder), `API.md` (kontrak data, RPC, dan Edge Function), `DESIGN.md` (desain antarmuka dan token tema), dan `TASKS.md` (urutan dan rincian pengerjaan). Dokumen ini fokus pada **pilihan teknologi** dan cara setup.
 
@@ -177,9 +177,29 @@ Pola kode: `komponen halaman → hook (TanStack Query) → api/*.js → supabase
 |---|---|
 | Tes database (RLS, grant, RPC, trigger) | pgTAP lewat `supabase test db` |
 | Tes frontend (opsional) | Vitest + React Testing Library |
-| Linting | ESLint (+ `eslint-plugin-jsx-a11y`) |
-| Format | Prettier (+ `prettier-plugin-tailwindcss`) |
+| Linting | ESLint (konfigurasi bawaan Vite) |
+| Format | Prettier (pengaturan bawaan + `prettier-plugin-tailwindcss`) |
 | Uji manual | Skenario black box sesuai kriteria penerimaan PRD (ini yang paling penting untuk tugas kuliah) |
+
+### Konfigurasi Development Tooling (PC-004)
+
+Mengikuti prinsip **Default-First Development** pada `AGENTS.md`, gunakan konfigurasi bawaan resmi dengan penyesuaian seminimal mungkin.
+
+- **ESLint:** pertahankan konfigurasi bawaan Vite untuk React dan JavaScript.
+- **Prettier:** gunakan pengaturan formatting bawaan tanpa custom style rules.
+- **Tailwind CSS:** gunakan `prettier-plugin-tailwindcss` dengan `tailwindStylesheet` yang mengarah ke `./src/index.css` untuk Tailwind CSS v4.
+- **Aksesibilitas:** penggunaan `eslint-plugin-jsx-a11y` ditunda sampai tersedia versi yang kompatibel dengan ESLint yang masih didukung. Standar dan pengujian aksesibilitas pada `DESIGN.md` tetap berlaku.
+- **Editor:** gunakan ekstensi VS Code yang direkomendasikan tanpa mewajibkan custom workspace settings.
+
+Perintah kualitas kode dijalankan dari direktori `client/`:
+
+| Perintah | Fungsi |
+|---|---|
+| `npm run lint` | Memeriksa kualitas kode dengan ESLint |
+| `npm run format` | Memformat source code dengan Prettier |
+| `npm run format:check` | Memeriksa formatting tanpa mengubah berkas |
+
+Skrip formatting dibatasi pada direktori `client/src/`. Environment files, `node_modules/`, `dist/`, dan `package-lock.json` dikecualikan melalui `.prettierignore`.
 
 ## 10. Development Tools
 
@@ -281,7 +301,7 @@ Selama pengembangan, ubah skema **hanya lewat berkas migrasi** (`supabase migrat
 
 - Pakai **Zod** pada formulir untuk validasi di klien, dan andalkan **constraint database** serta pemeriksaan di fungsi SQL sebagai penentu akhir.
 - Pakai **JSDoc** (komentar `/** @param ... */`) pada fungsi di `api/*.js` jika ingin autocomplete di VS Code.
-- Pakai **ESLint** untuk menangkap variabel tidak terpakai dan typo.
+- Pakai **ESLint** dengan konfigurasi bawaan Vite untuk menangkap variabel tidak terpakai dan kesalahan kode yang dapat dideteksi secara statis.
 - Seragamkan nama field (`kode_aset`, `tgl_beli`) di database, respons Supabase, dan frontend agar tidak bingung.
 - Konstanta status dan peran disimpan di satu file (`lib/constants.js`) dan dipakai ulang, jangan menulis string manual di banyak tempat.
 

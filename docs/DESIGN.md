@@ -2,7 +2,7 @@
 
 Dokumentasi desain antarmuka web **SIAT (Sistem Informasi Pengelolaan dan Pemantauan Aset Teknologi Informasi)**.
 
-- **Versi:** 4.0
+- **Versi:** 4.1
 - **Stack UI:** React + Vite (JavaScript) + Tailwind CSS + shadcn/ui + TanStack Query. Backend: Supabase (lihat `TECH_STACK.md`)
 - **Pendekatan:** Mobile-first, bahasa Indonesia, enterprise yang bersih, **mendukung mode terang dan gelap**
 - **Pengguna:** Admin dan Staf TI (sesuai `PRD.md` bagian 4). Peminjam aset tidak memakai aplikasi
@@ -912,7 +912,7 @@ Halaman **Laporan**: pilih jenis (Aset, Peminjaman, Pemeliharaan, Lisensi), peri
 11. **Reduced motion** dihormati; **zoom 200%** dan lebar **320px** tanpa scroll dua arah.
 12. **Bahasa:** `<html lang="id">` dan locale `id` pada date-fns dan `Calendar`.
 13. **Sesi:** form tidak kehilangan data saat sesi habis (simpan draf form di memori sampai login ulang bila memungkinkan).
-14. **Pengujian:** `eslint-plugin-jsx-a11y` dan axe; uji manual keyboard dan pembaca layar (TalkBack atau VoiceOver) pada alur Catat Peminjaman, Pengembalian, dan Catat Kerusakan.
+14. **Pengujian:** ESLint dengan konfigurasi bawaan Vite dan axe; uji manual keyboard dan pembaca layar (TalkBack atau VoiceOver) pada alur Catat Peminjaman, Pengembalian, dan Catat Kerusakan. Penggunaan `eslint-plugin-jsx-a11y` ditunda (PC-004) sampai tersedia versi yang kompatibel dengan ESLint yang masih didukung. Standar aksesibilitas WCAG 2.1 AA tetap berlaku.
 
 ### Anti-pattern yang Dilarang
 
