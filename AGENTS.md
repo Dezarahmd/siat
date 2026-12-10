@@ -2,7 +2,7 @@
 
 Berkas ini adalah panduan kerja bagi AI coding agent (Claude Code, Codex, Cursor, dan sejenisnya) yang mengerjakan **SIAT (Sistem Informasi Pengelolaan dan Pemantauan Aset Teknologi Informasi)**. Letakkan di **root repo**. Baca seluruhnya sebelum mengubah kode.
 
-Versi 2.1 | Status: Draft
+Versi 2.2 | Status: Draft
 
 ---
 
@@ -98,8 +98,12 @@ Jalankan dari root repo kecuali disebutkan lain. Port bawaan lokal: client `5173
 | Install dependensi client | `cd client && npm install` |
 | Jalankan client (dev) | `cd client && npm run dev` |
 | Tambah komponen shadcn | `cd client && npx shadcn@latest add <komponen>` |
-| Lint dan format | `cd client && npm run lint` dan `npm run format` |
+| Lint client | `cd client && npm run lint` |
+| Format source code client | `cd client && npm run format` |
+| Periksa format tanpa mengubah berkas | `cd client && npm run format:check` |
 | Build client | `cd client && npm run build` |
+
+ESLint menggunakan konfigurasi bawaan Vite. Prettier menggunakan pengaturan bawaan dengan `prettier-plugin-tailwindcss` untuk pengurutan utility class Tailwind CSS v4. Skrip `format` dan `format:check` dibatasi pada `client/src/` agar tidak memformat ulang dokumentasi, environment files, dan konfigurasi proyek secara tidak sengaja.
 
 Akun seed untuk pengujian (password `Password123!`): `admin@siat.test` (Admin), `staf1@siat.test` dan `staf2@siat.test` (Staf TI). Password ini **hanya untuk development**.
 
@@ -108,6 +112,16 @@ Akun seed untuk pengujian (password `Password123!`): `admin@siat.test` (Admin), 
 ---
 
 ## 5. Cara Bekerja
+
+### Prinsip Default-First Development (PC-004)
+
+- **Official defaults.** Utamakan konfigurasi bawaan resmi framework, library, dan development tools.
+- **Minimal configuration.** Tambahkan konfigurasi hanya jika diperlukan untuk memenuhi kebutuhan SIAT.
+- **Minimal dependencies.** Hindari dependensi tambahan yang tidak memberikan manfaat nyata bagi proyek.
+- **Compatibility dan stability.** Gunakan versi yang kompatibel dan masih didukung. Jangan melakukan downgrade ke versi yang tidak lagi didukung hanya untuk memaksakan kompatibilitas plugin tambahan.
+- **Security dan business rules.** Konfigurasi bawaan tidak boleh mengesampingkan keamanan, aksesibilitas, business rules, dan kebutuhan SIAT.
+- **Maintainability.** Prioritaskan kode sederhana, konsisten, mudah dibaca, dan mudah dipelihara.
+- **Pengecualian.** Jika konfigurasi bawaan tidak memenuhi kebutuhan SIAT, jelaskan alasan teknis, dampak, dan alternatifnya sebelum melakukan perubahan. Perubahan yang memengaruhi scope, arsitektur, tech stack, atau kontrak harus mendapat persetujuan terlebih dahulu.
 
 1. **Pilih tugas dari `docs/TASKS.md`** (ID seperti `T4.2`). Kerjakan sesuai urutan fase; jangan melompat ke fase yang bergantung pada fase belum selesai.
 2. **Baca bagian dokumen yang dirujuk** tugas itu (kolom `Ref`) sebelum menulis kode.
@@ -275,7 +289,7 @@ Rincian lengkap: `ARCHITECTURE.md` bagian 6, `API.md` bagian 5 sampai 7.
 - **Tes unit frontend** (Vitest) untuk `hitungUmur`, `escapeLike`, `toAppError`, dan format.
 - **22 skenario wajib** ada di `API.md` bagian 16 (login salah, rate limit, akses anonim, Edge Function ditolak untuk Staf TI, kode aset, kolom terlarang, peminjaman, pencatatan bersamaan, pengembalian rusak dan baik, perbaikan, hapus aset, master terpakai, seat lisensi, garansi 30 hari, job idempotent, ekspor sesuai filter, pengguna nonaktif, audit log hanya Admin). Pastikan skenario yang relevan lolos sebelum menutup tugas.
 - **Uji manual per peran** (akun Admin dan Staf TI) dan di dua tema serta lebar 360px dan 1280px.
-- **Aksesibilitas:** jalankan lint `jsx-a11y`, cek keyboard dan fokus pada form dan dialog baru.
+- **Aksesibilitas:** jalankan ESLint bawaan Vite, cek keyboard dan fokus pada form dan dialog baru, serta lakukan pengujian axe dan pembaca layar sesuai `DESIGN.md`. Penggunaan `eslint-plugin-jsx-a11y` ditunda (PC-004) sampai tersedia versi yang kompatibel dengan ESLint yang masih didukung. Penundaan plugin tidak mengurangi standar aksesibilitas SIAT.
 - Jangan menghapus atau melemahkan tes agar lulus. Jika tes salah, jelaskan alasannya dan perbaiki.
 
 ---

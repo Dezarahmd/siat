@@ -1,7 +1,6 @@
-
-import { buttonVariants } from "./button-variants"
-import { cn } from "cn"
-import { Slot } from "radix-ui"
+import { buttonVariants } from "./button-variants";
+import { cn } from "cn";
+import { Slot } from "radix-ui";
 
 function Button({
   className,
@@ -10,7 +9,7 @@ function Button({
   asChild = false,
   ...props
 }) {
-  const Comp = asChild ? Slot.Root : "button"
+  const Comp = asChild ? Slot.Root : "button";
 
   return (
     <Comp
@@ -20,7 +19,7 @@ function Button({
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
-  )
+  );
 }
 
-export { Button }
+export { Button };
