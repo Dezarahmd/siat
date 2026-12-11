@@ -2,7 +2,7 @@
 
 Dokumen ini berisi kontrak data SIAT: cara frontend membaca dan menulis data lewat Supabase (query tabel, fungsi RPC, Storage, dan Edge Function), hak akses, parameter, hasil, dan aturan validasi. Berdasarkan `PRD.md`, `ARCHITECTURE.md` (bagian 8), dan `DATABASE.md`.
 
-Versi 2.0 | Status: Draft
+Versi 2.1 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan), `TECH_STACK.md` (teknologi), `ARCHITECTURE.md` (arsitektur dan daftar operasi ringkas), `DATABASE.md` (skema, enum, RLS, dan isi fungsi SQL), `DESIGN.md` (antarmuka yang memakai kontrak ini), `TASKS.md` (urutan pengerjaan). Nama field, enum, dan aturan status pada dokumen ini mengikuti `DATABASE.md`.
 
@@ -1065,13 +1065,15 @@ supabase.from('audit_logs')
 ```json
 {
   "data": [
-    { "id": 340, "aksi": "CREATE_LOAN", "tabel": "loans", "record_id": 31,
+    { "id": 340, "aksi": "CREATE_LOAN", "tabel": "loans", "record_id": "31",
       "detail": { "asset_id": 12, "peminjam_nama": "Andi Prasetyo", "status_sebelum": "TERSEDIA", "status_sesudah": "DIPINJAM" },
       "created_at": "2026-12-03T02:20:00.000Z", "user": { "id": "5b9c5a52-1d0b-4c2e-8c1e-0f3d9b7d0a11", "nama": "Budi Teknisi" } }
   ],
   "meta": { "page": 1, "limit": 10, "total": 340 }
 }
 ```
+
+`record_id` bertipe `string | null`. ID target berupa integer atau UUID direpresentasikan sebagai string. Nilai `null` digunakan untuk aksi tanpa target record tertentu.
 
 `user` bernilai `null` untuk aksi yang dilakukan sistem (job terjadwal). Klien tidak punya hak insert, update, dan delete pada `audit_logs`. (FR-36)
 

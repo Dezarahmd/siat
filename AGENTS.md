@@ -2,7 +2,7 @@
 
 Berkas ini adalah panduan kerja bagi AI coding agent (Claude Code, Codex, Cursor, dan sejenisnya) yang mengerjakan **SIAT (Sistem Informasi Pengelolaan dan Pemantauan Aset Teknologi Informasi)**. Letakkan di **root repo**. Baca seluruhnya sebelum mengubah kode.
 
-Versi 2.2 | Status: Draft
+Versi 2.3 | Status: Draft
 
 ---
 
@@ -192,7 +192,7 @@ begin
   end if;
 
   update public.assets set status = 'DALAM_PERBAIKAN' where id = p_id;
-  perform public.write_audit('CONTOH_AKSI', 'assets', p_id, jsonb_build_object('catatan', p_catatan));
+  perform public.write_audit('CONTOH_AKSI', 'assets', p_id::text, jsonb_build_object('catatan', p_catatan));
 
   return jsonb_build_object('asset', jsonb_build_object('id', p_id, 'status', 'DALAM_PERBAIKAN'));
 end $$;

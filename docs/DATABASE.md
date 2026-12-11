@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan rancangan database SIAT berdasarkan `PRD.md`, `ARCHITECTURE.md`, dan `TECH_STACK.md` (PostgreSQL di Supabase). Dokumen ini adalah **acuan utama** untuk struktur tabel, enum, aturan akses (RLS), dan fungsi SQL; `PRD.md` bagian 9 dan `ARCHITECTURE.md` bagian 5 memuat ringkasannya. Kontrak pemanggilan dari frontend (query, RPC, Edge Function) ada di `API.md`, dan tampilan datanya di `DESIGN.md`. Urutan pembuatan skema dan seeder ada di `TASKS.md` (Fase 1).
 
-Versi 2.1 | Status: Draft
+Versi 2.2 | Status: Draft
 
 ## 1. Ringkasan
 
@@ -149,7 +149,7 @@ erDiagram
         uuid user_id FK
         string aksi
         string tabel
-        int record_id
+        text record_id
         jsonb detail
     }
 ```
@@ -345,7 +345,7 @@ Riwayat perpindahan lokasi atau penanggung jawab aset (FR-13, FR-20).
 | user_id | uuid, FK ke `profiles` | Ya | Pelaku. `set null`. `NULL` untuk aksi sistem (job) |
 | aksi | varchar(50) | Tidak | Contoh: `CREATE_ASSET`, `CREATE_LOAN`, `RESET_PASSWORD` |
 | tabel | varchar(50) | Tidak | Nama tabel yang berubah |
-| record_id | integer | Ya | ID baris yang berubah |
+| record_id | text | Ya | ID baris yang berubah (integer atau UUID dalam representasi text) |
 | detail | jsonb | Ya | Data sebelum dan sesudah, atau ringkasan perubahan |
 | created_at | timestamptz | Tidak | Log bersifat **append-only** (tidak ada hak ubah dan hapus bagi klien) |
 
@@ -582,7 +582,7 @@ create table public.audit_logs (
   user_id    uuid references public.profiles (id) on delete set null,
   aksi       varchar(50) not null,
   tabel      varchar(50) not null,
-  record_id  integer,
+  record_id  text,
   detail     jsonb,
   created_at timestamptz not null default now()
 );
@@ -663,7 +663,7 @@ language sql stable security definer set search_path = '' as $$
 $$;
 
 -- Internal: tulis audit log (tidak dapat dipanggil dari klien)
-create or replace function public.write_audit(p_aksi text, p_tabel text, p_record_id integer, p_detail jsonb default null)
+create or replace function public.write_audit(p_aksi text, p_tabel text, p_record_id text, p_detail jsonb default null)
 returns void language sql security definer set search_path = '' as $$
   insert into public.audit_logs (user_id, aksi, tabel, record_id, detail)
   values ((select auth.uid()), p_aksi, p_tabel, p_record_id, p_detail)
@@ -741,7 +741,7 @@ declare
 begin
   if tg_op = 'INSERT' then
     v_new := to_jsonb(new);
-    perform public.write_audit('CREATE_' || v_entitas, tg_table_name, new.id, jsonb_build_object('sesudah', v_new));
+    perform public.write_audit('CREATE_' || v_entitas, tg_table_name, new.id::text, jsonb_build_object('sesudah', v_new));
   elsif tg_op = 'UPDATE' then
     v_old := to_jsonb(old); v_new := to_jsonb(new);
     -- Perubahan status, lokasi, penanggung jawab, dan penghapusan aset hanya terjadi lewat RPC,
@@ -753,10 +753,10 @@ begin
       or v_new -> 'deleted_at' is distinct from v_old -> 'deleted_at') then
       return null;
     end if;
-    perform public.write_audit('UPDATE_' || v_entitas, tg_table_name, new.id,
+    perform public.write_audit('UPDATE_' || v_entitas, tg_table_name, new.id::text,
                                jsonb_build_object('sebelum', v_old, 'sesudah', v_new));
   elsif tg_op = 'DELETE' then
-    perform public.write_audit('DELETE_' || v_entitas, tg_table_name, old.id, jsonb_build_object('sebelum', to_jsonb(old)));
+    perform public.write_audit('DELETE_' || v_entitas, tg_table_name, old.id::text, jsonb_build_object('sebelum', to_jsonb(old)));
   end if;
   return null;
 end $$;
@@ -824,7 +824,7 @@ begin
 
   update public.assets set status = 'DIPINJAM', pj_nama = v_loan.peminjam_nama where id = p_asset_id;
 
-  perform public.write_audit('CREATE_LOAN', 'loans', v_loan.id,
+  perform public.write_audit('CREATE_LOAN', 'loans', v_loan.id::text,
     jsonb_build_object('asset_id', p_asset_id, 'peminjam_nama', v_loan.peminjam_nama,
                        'status_sebelum', 'TERSEDIA', 'status_sesudah', 'DIPINJAM'));
 
@@ -886,7 +886,7 @@ begin
     returning * into v_tiket;
   end if;
 
-  perform public.write_audit('RETURN_LOAN', 'loans', v_loan.id,
+  perform public.write_audit('RETURN_LOAN', 'loans', v_loan.id::text,
     jsonb_build_object('asset_id', v_loan.asset_id, 'kondisi_kembali', p_kondisi_kembali,
                        'status_aset_sesudah', v_status, 'tiket_id', v_tiket.id));
 
