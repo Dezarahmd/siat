@@ -2,7 +2,7 @@
 
 Daftar tugas implementasi SIAT, disusun dari `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, dan `DESIGN.md`.
 
-Versi 2.3 | Status: Draft
+Versi 2.4 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan dan prioritas), `TECH_STACK.md` (setup), `ARCHITECTURE.md` (urutan pengerjaan bagian 19), `DATABASE.md` (skema, RLS, fungsi, dan seeder), `API.md` (kontrak data dan 22 skenario uji), `DESIGN.md` (antarmuka), `AGENTS.md` (aturan kerja bagi AI coding agent).
 
@@ -174,16 +174,19 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
   Selesai jika: `supabase db reset` berhasil dan 12 tabel muncul di Studio dengan constraint sesuai kamus data; trigger `set_updated_at` terpasang.
 
   Catatan: PC-001 disetujui pengguna. Foreign key `assets.vendor_id`, `asset_transfers.asset_id`, `asset_transfers.from_location_id`, dan `asset_transfers.to_location_id` menggunakan `ON DELETE RESTRICT` sesuai DATABASE.md v2.1. Implementasi dan verifikasi dilakukan pada T1.1.
+  Catatan: PC-002 disetujui pengguna. Kolom `audit_logs.record_id` menggunakan tipe `text` nullable untuk mendukung ID integer dan UUID sesuai DATABASE.md v2.2. Implementasi dan verifikasi skema dilakukan pada T1.1.
 
 - [ ] **T1.2** [M] [M] Fungsi pembantu: `is_active_staff`, `is_admin`, `write_audit`, `notify_staff`
   Ref: DATABASE 9.1 · ARCH 7.2
   Selesai jika: fungsi berjalan sebagai `security definer` dengan `search_path = ''`; `write_audit` dan `notify_staff` tidak bisa dipanggil dari klien.
+  Catatan: PC-002. Parameter `p_record_id` pada fungsi `write_audit` menggunakan tipe `text` sesuai DATABASE.md v2.2.
 - [ ] **T1.3** [M] [M] Trigger aset: kode aset otomatis (`asset_counters`) dan `validate_asset`
   Ref: FR-09 · DATABASE 9.2, ARCH 9.3
   Selesai jika: insert aset menghasilkan `AST-{tahun}-0001` dan seterusnya; tanggal beli masa depan, kategori nonaktif, dan lokasi nonaktif ditolak dengan kode `PT400` atau `PT409`.
 - [ ] **T1.4** [M] [M] Trigger audit CRUD (`audit_row_change`) untuk `assets`, `categories`, `locations`, `vendors`, `licenses`
   Ref: FR-36 · DATABASE 9.2
   Selesai jika: insert, update, dan delete tercatat di `audit_logs` dengan `user_id` pemanggil; perubahan status atau lokasi aset oleh RPC tidak tercatat ganda.
+  Catatan: PC-002. Trigger `audit_row_change` menggunakan explicit casting `new.id::text` dan `old.id::text` saat memanggil `write_audit`.
 - [ ] **T1.5** [M] [L] Migrasi keamanan: RLS aktif di 12 tabel, cabut hak `anon`, `GRANT` per kolom, kebijakan RLS, dan hak eksekusi fungsi
   Ref: FR-02 · DATABASE 9.7
   Selesai jika: tanpa login semua tabel dan RPC ditolak; update langsung `status`, `kode_aset`, `location_id`, `pj_nama`, `deleted_at` ditolak; Staf TI tidak bisa membaca `audit_logs` dan profil pengguna lain.
