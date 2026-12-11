@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan rancangan database SIAT berdasarkan `PRD.md`, `ARCHITECTURE.md`, dan `TECH_STACK.md` (PostgreSQL di Supabase). Dokumen ini adalah **acuan utama** untuk struktur tabel, enum, aturan akses (RLS), dan fungsi SQL; `PRD.md` bagian 9 dan `ARCHITECTURE.md` bagian 5 memuat ringkasannya. Kontrak pemanggilan dari frontend (query, RPC, Edge Function) ada di `API.md`, dan tampilan datanya di `DESIGN.md`. Urutan pembuatan skema dan seeder ada di `TASKS.md` (Fase 1).
 
-Versi 2.0 | Status: Draft
+Versi 2.1 | Status: Draft
 
 ## 1. Ringkasan
 
@@ -227,7 +227,7 @@ Profil aplikasi untuk setiap akun di Supabase Auth. Password disimpan oleh Supab
 | nama | varchar(150) | Tidak | Contoh: "Laptop Dell Latitude 5420" |
 | category_id | integer, FK ke `categories` | Tidak | `restrict` |
 | location_id | integer, FK ke `locations` | Tidak | `restrict`. Setelah dibuat, hanya berubah lewat `transfer_asset` |
-| vendor_id | integer, FK ke `vendors` | Ya | `set null` |
+| vendor_id | integer, FK ke `vendors` | Ya | `restrict` |
 | pj_nama | varchar(100) | Ya | Penanggung jawab atau pemegang saat ini (teks). Setelah dibuat, hanya berubah lewat `transfer_asset`, `create_loan`, atau `return_loan` |
 | merek | varchar(100) | Ya | |
 | model | varchar(100) | Ya | |
@@ -314,9 +314,9 @@ Riwayat perpindahan lokasi atau penanggung jawab aset (FR-13, FR-20).
 | Kolom | Tipe | Null | Keterangan |
 |---|---|---|---|
 | id | integer, PK | Tidak | |
-| asset_id | integer, FK ke `assets` | Tidak | `cascade` |
-| from_location_id | integer, FK ke `locations` | Ya | Lokasi asal. `set null` |
-| to_location_id | integer, FK ke `locations` | Ya | Lokasi tujuan. `set null` |
+| asset_id | integer, FK ke `assets` | Tidak | `restrict` |
+| from_location_id | integer, FK ke `locations` | Ya | Lokasi asal. `restrict` |
+| to_location_id | integer, FK ke `locations` | Ya | Lokasi tujuan. `restrict` |
 | from_pj_nama | varchar(100) | Ya | Penanggung jawab lama |
 | to_pj_nama | varchar(100) | Ya | Penanggung jawab baru |
 | moved_by | uuid, FK ke `profiles` | Ya | Staf yang mencatat. `set null` |
@@ -356,10 +356,12 @@ Riwayat perpindahan lokasi atau penanggung jawab aset (FR-13, FR-20).
 | auth.users ke profiles | 1 ke 1 | Cascade | Profil ikut terhapus bila akun Auth dihapus (jarang, pengguna dinonaktifkan saja) |
 | categories ke assets | 1 ke banyak | Restrict | Kategori yang dipakai tidak boleh dihapus (nonaktifkan saja) |
 | locations ke assets | 1 ke banyak | Restrict | Sama |
-| vendors ke assets | 1 ke banyak | Set null | Aset tetap ada walau vendor dibersihkan |
+| locations ke asset_transfers (lokasi asal) | 1 ke banyak (opsional) | Restrict | Menjaga referensi lokasi asal pada riwayat perpindahan |
+| locations ke asset_transfers (lokasi tujuan) | 1 ke banyak (opsional) | Restrict | Menjaga referensi lokasi tujuan pada riwayat perpindahan |
+| vendors ke assets | 1 ke banyak (opsional) | Restrict | Vendor yang dipakai tidak boleh dihapus (nonaktifkan saja) |
 | assets ke loans | 1 ke banyak | Restrict | Riwayat peminjaman harus tetap ada. Karena aset memakai soft delete, hapus fisik hampir tidak terjadi |
 | assets ke maintenances | 1 ke banyak | Restrict | Sama |
-| assets ke asset_transfers | 1 ke banyak | Cascade | Riwayat perpindahan ikut aset |
+| assets ke asset_transfers | 1 ke banyak | Restrict | Riwayat perpindahan harus tetap ada. Aset memakai soft delete |
 | assets ke licenses | 1 ke banyak (opsional) | Set null | Lisensi tetap tercatat walau perangkatnya dihapus |
 | profiles ke loans, maintenances, asset_transfers (pencatat) | 1 ke banyak | Set null | Riwayat tetap ada walau profil terhapus |
 | profiles ke notifications | 1 ke banyak | Cascade | |
@@ -448,7 +450,7 @@ create table public.assets (
   nama           varchar(150) not null,
   category_id    integer not null references public.categories (id) on delete restrict,
   location_id    integer not null references public.locations (id) on delete restrict,
-  vendor_id      integer references public.vendors (id) on delete set null,
+  vendor_id      integer references public.vendors (id) on delete restrict,
   pj_nama        varchar(100),
   merek          varchar(100),
   model          varchar(100),
@@ -548,9 +550,9 @@ create index maintenances_asset_idx on public.maintenances (asset_id);
 
 create table public.asset_transfers (
   id               integer generated always as identity primary key,
-  asset_id         integer not null references public.assets (id) on delete cascade,
-  from_location_id integer references public.locations (id) on delete set null,
-  to_location_id   integer references public.locations (id) on delete set null,
+  asset_id         integer not null references public.assets (id) on delete restrict,
+  from_location_id integer references public.locations (id) on delete restrict,
+  to_location_id   integer references public.locations (id) on delete restrict,
   from_pj_nama     varchar(100),
   to_pj_nama       varchar(100),
   moved_by         uuid references public.profiles (id) on delete set null,

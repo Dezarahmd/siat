@@ -2,7 +2,7 @@
 
 Daftar tugas implementasi SIAT, disusun dari `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, dan `DESIGN.md`.
 
-Versi 2.2 | Status: Draft
+Versi 2.3 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan dan prioritas), `TECH_STACK.md` (setup), `ARCHITECTURE.md` (urutan pengerjaan bagian 19), `DATABASE.md` (skema, RLS, fungsi, dan seeder), `API.md` (kontrak data dan 22 skenario uji), `DESIGN.md` (antarmuka), `AGENTS.md` (aturan kerja bagi AI coding agent).
 
@@ -172,6 +172,9 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 - [ ] **T1.1** [M] [L] Migrasi skema: fungsi `today_wib` dan `set_updated_at`, enum, 12 tabel, indeks, constraint, indeks unik parsial peminjaman aktif
   Ref: DATABASE 3, 4, 6, 7
   Selesai jika: `supabase db reset` berhasil dan 12 tabel muncul di Studio dengan constraint sesuai kamus data; trigger `set_updated_at` terpasang.
+
+  Catatan: PC-001 disetujui pengguna. Foreign key `assets.vendor_id`, `asset_transfers.asset_id`, `asset_transfers.from_location_id`, dan `asset_transfers.to_location_id` menggunakan `ON DELETE RESTRICT` sesuai DATABASE.md v2.1. Implementasi dan verifikasi dilakukan pada T1.1.
+
 - [ ] **T1.2** [M] [M] Fungsi pembantu: `is_active_staff`, `is_admin`, `write_audit`, `notify_staff`
   Ref: DATABASE 9.1 · ARCH 7.2
   Selesai jika: fungsi berjalan sebagai `security definer` dengan `search_path = ''`; `write_audit` dan `notify_staff` tidak bisa dipanggil dari klien.
