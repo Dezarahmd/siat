@@ -2,7 +2,7 @@
 
 Dokumen ini menjelaskan rancangan database SIAT berdasarkan `PRD.md`, `ARCHITECTURE.md`, dan `TECH_STACK.md` (PostgreSQL di Supabase). Dokumen ini adalah **acuan utama** untuk struktur tabel, enum, aturan akses (RLS), dan fungsi SQL; `PRD.md` bagian 9 dan `ARCHITECTURE.md` bagian 5 memuat ringkasannya. Kontrak pemanggilan dari frontend (query, RPC, Edge Function) ada di `API.md`, dan tampilan datanya di `DESIGN.md`. Urutan pembuatan skema dan seeder ada di `TASKS.md` (Fase 1).
 
-Versi 2.2 | Status: Draft
+Versi 2.3 | Status: Draft
 
 ## 1. Ringkasan
 
@@ -391,7 +391,11 @@ Riwayat perpindahan lokasi atau penanggung jawab aset (FR-13, FR-20).
 
 ## 7. Skrip SQL Skema
 
-Simpan sebagai migrasi pertama (`supabase migration new init_schema`). Fungsi, trigger, RLS, dan jadwal ada di bagian 9 dan disimpan sebagai migrasi berikutnya, dalam urutan yang sama dengan `TASKS.md` Fase 1.
+Simpan skema sebagai migrasi awal (`supabase migration new init_schema`). Fungsi pembantu dasar (`today_wib`, `set_updated_at`) dibuat sebelum objek yang menggunakannya, sesuai urutan pada bagian 11.
+
+**Baseline security (PC-007):** sejak T1.1, aktifkan RLS pada seluruh tabel SIAT dan cabut hak akses klien pada objek database SIAT yang relevan, termasuk tabel, sequence, dan hak eksekusi fungsi. Pastikan tidak ada akses klien yang diwariskan melalui `PUBLIC`. Terapkan ketentuan keamanan awal pada bagian 9.7 dalam migrasi pembuatan objek, sebelum akses klien diberikan.
+
+Fungsi dan trigger berikutnya, konfigurasi keamanan final (GRANT dan kebijakan RLS), serta jadwal ada di bagian 9 dan disimpan sebagai migrasi berikutnya, dalam urutan yang sama dengan `TASKS.md` Fase 1.
 
 ```sql
 -- ---------- ENUM ----------
@@ -638,7 +642,10 @@ Semua fungsi memakai aturan yang sama:
 - Pemeriksaan hak akses di baris pertama: `public.is_active_staff()` atau `public.is_admin()`.
 - Kesalahan dengan `raise exception '<pesan bahasa Indonesia>' using errcode = 'PT###'`. Kode `PT400`, `PT403`, `PT404`, `PT409` dipetakan PostgREST menjadi status HTTP yang sama (lihat `API.md` bagian 1.4).
 - Baris yang akan diubah dikunci dengan `select ... for update`.
-- Setelah dibuat: `revoke execute on function ... from public, anon;` lalu `grant execute ... to authenticated;` hanya untuk fungsi yang boleh dipanggil dari klien.
+- **Baseline security (PC-007):** setiap fungsi baru harus langsung dibatasi hak eksekusinya dalam migrasi yang sama dengan pembuatan fungsi: `revoke execute on function ... from public, anon, authenticated;`. Jangan mengandalkan default privileges saja.
+- Pada T1.1 sampai T1.4, jangan memberikan hak eksekusi fungsi kepada klien sebelum konfigurasi keamanan final pada T1.5.
+- Berikan `grant execute ... to authenticated;` hanya untuk fungsi yang diizinkan sesuai bagian 9.7. Untuk fungsi yang dibuat setelah T1.5, terapkan `revoke` dan `grant` yang sesuai dalam migrasi pembuatan fungsi.
+- Fungsi internal dan fungsi trigger tidak diberikan hak eksekusi langsung kepada klien. Verifikasi hak eksekusi efektif agar tidak ada akses yang tidak diizinkan melalui `PUBLIC` atau role lain.
 
 ### 9.1 Fungsi Pembantu
 
@@ -832,7 +839,7 @@ begin
                             'asset', jsonb_build_object('id', p_asset_id, 'status', 'DIPINJAM'));
 end $$;
 
-revoke execute on function public.create_loan(integer, text, date, text, text, date, text) from public, anon;
+revoke execute on function public.create_loan(integer, text, date, text, text, date, text) from public, anon, authenticated;
 grant  execute on function public.create_loan(integer, text, date, text, text, date, text) to authenticated;
 ```
 
@@ -977,16 +984,18 @@ Fungsi RPC membungkus query ini dengan pemeriksaan `is_active_staff()` dan menge
 
 ### 9.7 Keamanan: GRANT dan RLS
 
-Prinsip: **tolak semua, lalu izinkan seperlunya**. Supabase memberi hak penuh ke `anon` dan `authenticated` pada tabel baru, jadi hak itu dicabut dulu.
+Prinsip: **tolak semua, lalu izinkan seperlunya**. Terapkan baseline security sejak objek database SIAT dibuat, kemudian berikan hak akses secara eksplisit sesuai kebutuhan.
+
+#### 9.7.1 Baseline Security (T1.1)
+
+**PC-007 — Secure-by-Default Database Initialization.** Baseline security merupakan bagian dari migrasi pembuatan skema, bukan konfigurasi yang ditunda sampai T1.5.
+
+Aktifkan RLS pada seluruh 12 tabel SIAT dan cabut hak akses `PUBLIC`, `anon`, dan `authenticated` terhadap tabel, sequence, dan fungsi yang relevan dalam migrasi yang sama dengan pembuatan objek.
 
 ```sql
--- Migrasi keamanan (jalankan setelah semua tabel dan fungsi dibuat)
-alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
-alter default privileges for role postgres in schema public revoke execute on functions from public, anon, authenticated;
+-- ---------- BASELINE SECURITY (T1.1) ----------
 
-revoke all on all tables in schema public from anon, authenticated;
-revoke execute on all functions in schema public from public, anon;
-
+-- Aktifkan RLS pada seluruh tabel SIAT
 alter table public.profiles        enable row level security;
 alter table public.categories      enable row level security;
 alter table public.locations       enable row level security;
@@ -1000,6 +1009,58 @@ alter table public.asset_transfers enable row level security;
 alter table public.notifications   enable row level security;
 alter table public.audit_logs      enable row level security;
 
+-- Cabut hak akses klien pada tabel SIAT
+revoke all on table
+  public.profiles,
+  public.categories,
+  public.locations,
+  public.vendors,
+  public.assets,
+  public.asset_counters,
+  public.licenses,
+  public.loans,
+  public.maintenances,
+  public.asset_transfers,
+  public.notifications,
+  public.audit_logs
+from public, anon, authenticated;
+
+-- Cabut hak akses klien pada identity sequences SIAT
+revoke all on sequence
+  public.categories_id_seq,
+  public.locations_id_seq,
+  public.vendors_id_seq,
+  public.assets_id_seq,
+  public.licenses_id_seq,
+  public.loans_id_seq,
+  public.maintenances_id_seq,
+  public.asset_transfers_id_seq,
+  public.notifications_id_seq,
+  public.audit_logs_id_seq
+from public, anon, authenticated;
+
+-- Cabut hak eksekusi fungsi pembantu dasar
+revoke execute on function public.today_wib() from public, anon, authenticated;
+revoke execute on function public.set_updated_at() from public, anon, authenticated;
+```
+
+**Ketentuan baseline security:**
+
+- Terapkan RLS dan pencabutan hak akses dalam migrasi yang sama dengan pembuatan objek.
+- Jangan memberikan client grants atau kebijakan RLS yang membuka akses sebelum T1.5.
+- Gunakan explicit revoke pada objek SIAT; jangan mengandalkan default privileges saja.
+- Jangan mengubah default privileges global atau hak akses objek internal Supabase yang tidak terkait SIAT.
+- Verifikasi nama identity sequence aktual dan hak akses efektif, termasuk akses yang diwariskan melalui `PUBLIC` atau role lain.
+- Pertahankan baseline security pada T1.2 sampai T1.4. Setiap fungsi baru mengikuti ketentuan hak eksekusi pada bagian 9.
+- Hak akses administratif yang diperlukan untuk migrasi dan operasi internal tetap dipertahankan.
+
+#### 9.7.2 Final Access Configuration (T1.5)
+
+Pada T1.5, verifikasi bahwa baseline security pada bagian 9.7.1 tetap berlaku. Seluruh tabel SIAT harus tetap menggunakan RLS dan tidak boleh memiliki hak akses klien yang tidak diizinkan.
+
+Berikan hak akses secara eksplisit kepada `authenticated` melalui GRANT tabel, GRANT per kolom, kebijakan RLS, dan hak eksekusi fungsi sesuai aturan bisnis SIAT. Role `anon` dan `PUBLIC` tetap tidak diberikan akses pada objek SIAT yang dilindungi.
+
+```sql
 -- Hak tabel dan kolom untuk pengguna login
 grant select on public.profiles to authenticated;
 grant update (nama) on public.profiles to authenticated;
@@ -1019,9 +1080,10 @@ grant update (dibaca) on public.notifications to authenticated;
 grant select on public.audit_logs to authenticated;
 -- asset_counters: tanpa grant sama sekali
 
--- Fungsi yang boleh dipanggil klien
+-- Fungsi yang diizinkan untuk authenticated pada T1.5
 grant execute on function public.today_wib(), public.is_active_staff(), public.is_admin() to authenticated;
--- Tambahkan: grant execute pada setiap RPC di bagian 9.5 (create_loan, return_loan, ...)
+-- RPC yang dibuat setelah T1.5: terapkan revoke dan grant eksplisit pada migrasi pembuatan fungsi sesuai bagian 9.
+-- Fungsi internal dan fungsi trigger tetap tanpa hak eksekusi langsung untuk klien.
 
 -- ---------- KEBIJAKAN RLS ----------
 -- profiles: pengguna membaca profil sendiri (agar bisa mendeteksi akun nonaktif), Admin membaca semua
@@ -1060,12 +1122,36 @@ create policy audit_logs_select on public.audit_logs for select to authenticated
   using ((select public.is_admin()));
 ```
 
+#### 9.7.3 Security Rules and Verification
+
 **Catatan keamanan:**
 
-- Tabel tanpa kebijakan (misal `asset_counters`) tidak bisa diakses sama sekali oleh `anon` dan `authenticated`.
-- Pengguna tanpa login (`anon`) tidak punya hak apa pun pada tabel dan RPC.
+- Tabel tanpa kebijakan dan tanpa GRANT (misal `asset_counters`) tidak bisa diakses oleh `anon` dan `authenticated`.
+- Pengguna tanpa login (`anon`) tidak punya hak apa pun pada tabel dan RPC SIAT.
 - `is_active_staff()` dan `is_admin()` dibungkus `(select ...)` agar dievaluasi sekali per query, bukan per baris.
-- Setiap tabel baru **wajib** mengikuti urutan: `enable row level security`, `revoke`, `grant` eksplisit (per kolom bila perlu), lalu `policy`.
+- Setiap tabel baru **wajib** mengaktifkan RLS dan mencabut hak akses klien dalam migrasi pembuatannya. GRANT eksplisit (per kolom bila perlu) dan kebijakan RLS diterapkan sesuai tahap konfigurasi akses yang diizinkan.
+- Fungsi internal dan fungsi trigger tidak diberikan hak eksekusi langsung kepada klien.
+- Hak akses efektif harus sesuai aturan bisnis, termasuk hak yang diwariskan melalui `PUBLIC` atau keanggotaan role lain.
+
+**Verifikasi baseline security (T1.1 sampai T1.4):**
+
+- Pastikan RLS aktif pada seluruh 12 tabel SIAT melalui katalog sistem PostgreSQL (`pg_class` dan `pg_namespace`).
+- Pastikan `anon` dan `authenticated` tidak memiliki hak akses efektif pada tabel dan kolom SIAT menggunakan `has_table_privilege()` dan `has_column_privilege()`.
+- Pastikan `anon` dan `authenticated` tidak memiliki hak akses efektif pada identity sequence SIAT menggunakan `has_sequence_privilege()`.
+- Pastikan `anon` dan `authenticated` tidak memiliki hak eksekusi efektif pada fungsi SIAT yang telah dibuat menggunakan `has_function_privilege()`.
+- Periksa ACL objek dan keanggotaan role untuk memastikan tidak ada akses yang tidak diizinkan melalui `PUBLIC` atau role lain.
+- Pastikan belum ada kebijakan RLS yang membuka akses klien melalui `pg_policies`.
+- Ulangi verifikasi baseline security setelah penambahan fungsi dan trigger pada T1.2 sampai T1.4.
+
+**Verifikasi final access configuration (T1.5):**
+
+- Pastikan RLS tetap aktif pada seluruh tabel SIAT.
+- Pastikan `anon` tetap tidak memiliki hak akses efektif pada tabel, kolom, sequence, dan fungsi SIAT.
+- Pastikan `authenticated` hanya memiliki hak akses tabel, kolom, dan fungsi yang diizinkan pada bagian 9.7.2.
+- Pastikan identity sequence dan fungsi internal tetap tidak dapat diakses langsung oleh klien.
+- Pastikan kebijakan RLS sesuai aturan bisnis dan pembagian peran `ADMIN` serta `STAF_TI`.
+- Verifikasi penolakan perubahan langsung pada kolom aset yang dilindungi dan pembatasan akses audit log serta profil pengguna.
+- Lakukan pengujian perilaku akses sesuai kriteria penerimaan T1.5. Pengujian regresi keamanan dengan pgTAP dilakukan pada T1.8.
 
 ### 9.8 Storage dan Jadwal (pg_cron)
 
@@ -1230,12 +1316,27 @@ console.log('Seed pengguna selesai');
 | Lihat perbedaan skema lokal dan cloud | `npx supabase db diff` |
 | Jalankan tes pgTAP | `npx supabase test db` |
 
-**Urutan berkas migrasi** (mengikuti `TASKS.md` Fase 1): (1) fungsi pembantu dasar (`today_wib`, `set_updated_at`), (2) enum dan tabel (bagian 7), (3) fungsi `is_active_staff`, `is_admin`, `write_audit`, `notify_staff`, (4) trigger aset dan audit (9.2), (5) keamanan (9.7), (6) bucket Storage (9.8), (7) RPC peminjaman, pemeliharaan, aset, monitoring, laporan, import, (8) job dan jadwal. Fungsi `today_wib` ada lebih dulu karena dipakai sebagai nilai default tabel `loans`.
+**Urutan berkas migrasi** (mengikuti `TASKS.md` dan PC-007):
+
+1. **T1.1 — Skema dan baseline security:** fungsi pembantu dasar (`today_wib`, `set_updated_at`), enum, 12 tabel, indeks, constraint, dan trigger `set_updated_at` (bagian 7 dan 9.1). Aktifkan RLS dan cabut hak akses klien pada objek SIAT dalam migrasi pembuatan objek sesuai bagian 9.7.1.
+2. **T1.2 — Fungsi pembantu:** `is_active_staff`, `is_admin`, `write_audit`, `notify_staff` (bagian 9.1). Terapkan pembatasan hak eksekusi sejak fungsi dibuat.
+3. **T1.3 — Trigger aset:** kode aset otomatis dan validasi aset (bagian 9.2). Pertahankan baseline security.
+4. **T1.4 — Trigger audit:** `audit_row_change` dan trigger audit CRUD (bagian 9.2). Pertahankan baseline security.
+5. **T1.5 — Final access configuration:** verifikasi baseline security, lalu terapkan GRANT tabel dan kolom, kebijakan RLS, dan hak eksekusi fungsi yang diizinkan sesuai bagian 9.7.2 dan 9.7.3.
+6. **T1.6 — Storage:** bucket foto aset dan kebijakan akses Storage (bagian 9.8).
+7. **Fase berikutnya — RPC:** peminjaman, pemeliharaan, aset, monitoring, laporan, dan import sesuai urutan `TASKS.md`. Terapkan pembatasan dan pemberian hak eksekusi yang sesuai dalam migrasi pembuatan fungsi.
+8. **Fase berikutnya — Job dan jadwal:** sesuai urutan `TASKS.md` dan bagian 9.8.
+
+Fungsi `today_wib` dibuat sebelum tabel `loans` karena digunakan sebagai nilai default. Fungsi `set_updated_at` dibuat sebelum trigger yang menggunakannya.
+
+Seeder (T1.7) dan pengujian pgTAP (T1.8) tetap mengikuti urutan `TASKS.md`. Verifikasi baseline security dilakukan pada T1.1 sampai T1.4, sedangkan verifikasi konfigurasi akses final dilakukan pada T1.5 sesuai bagian 9.7.3.
 
 **Aturan kerja:**
 
 - Folder `supabase/migrations` ikut di-commit ke Git.
 - Satu perubahan skema, satu migrasi, dengan nama yang jelas.
+- Pembuatan objek database SIAT dan penerapan baseline security pada objek tersebut dilakukan dalam migrasi yang sama sesuai PC-007.
+- Jangan memberikan hak akses klien sebelum tahap konfigurasi akses yang diizinkan. Verifikasi hak akses efektif sesuai bagian 9.7.3.
 - Jangan edit migrasi yang sudah diterapkan; buat migrasi baru untuk memperbaikinya.
 - Jangan mengubah skema lewat Studio di proyek cloud. Jika terpaksa mencoba di Studio, salin hasilnya ke berkas migrasi dengan `db diff`.
 
