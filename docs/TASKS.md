@@ -2,7 +2,7 @@
 
 Daftar tugas implementasi SIAT, disusun dari `PRD.md`, `TECH_STACK.md`, `ARCHITECTURE.md`, `DATABASE.md`, `API.md`, dan `DESIGN.md`.
 
-Versi 2.4 | Status: Draft
+Versi 2.5 | Status: Draft
 
 > **Dokumen terkait:** `PRD.md` (kebutuhan dan prioritas), `TECH_STACK.md` (setup), `ARCHITECTURE.md` (urutan pengerjaan bagian 19), `DATABASE.md` (skema, RLS, fungsi, dan seeder), `API.md` (kontrak data dan 22 skenario uji), `DESIGN.md` (antarmuka), `AGENTS.md` (aturan kerja bagi AI coding agent).
 
@@ -169,27 +169,30 @@ Sebuah tugas dianggap selesai jika **semua** poin berikut terpenuhi:
 
 *Milestone 3. Referensi: `DATABASE.md` bagian 7 sampai 11; `ARCHITECTURE.md` bagian 4 dan 7.*
 
-- [ ] **T1.1** [M] [L] Migrasi skema: fungsi `today_wib` dan `set_updated_at`, enum, 12 tabel, indeks, constraint, indeks unik parsial peminjaman aktif
-  Ref: DATABASE 3, 4, 6, 7
-  Selesai jika: `supabase db reset` berhasil dan 12 tabel muncul di Studio dengan constraint sesuai kamus data; trigger `set_updated_at` terpasang.
+- [ ] **T1.1** [M] [L] Migrasi skema dan baseline security: fungsi `today_wib` dan `set_updated_at`, enum, 12 tabel, indeks, constraint, indeks unik parsial peminjaman aktif, aktivasi RLS, dan pencabutan hak akses klien pada objek SIAT
+  Ref: DATABASE 3, 4, 6, 7, 9.1, 9.7.1, 9.7.3, 11
+  Selesai jika: `supabase db reset` berhasil dan 12 tabel muncul di Studio dengan constraint sesuai kamus data; trigger `set_updated_at` terpasang; RLS aktif pada seluruh 12 tabel SIAT; `anon` dan `authenticated` tidak memiliki hak akses efektif pada tabel, kolom, identity sequence, dan fungsi SIAT yang telah dibuat, termasuk akses yang diwariskan melalui `PUBLIC` atau role lain; tidak ada kebijakan RLS yang membuka akses klien sebelum T1.5.
 
   Catatan: PC-001 disetujui pengguna. Foreign key `assets.vendor_id`, `asset_transfers.asset_id`, `asset_transfers.from_location_id`, dan `asset_transfers.to_location_id` menggunakan `ON DELETE RESTRICT` sesuai DATABASE.md v2.1. Implementasi dan verifikasi dilakukan pada T1.1.
   Catatan: PC-002 disetujui pengguna. Kolom `audit_logs.record_id` menggunakan tipe `text` nullable untuk mendukung ID integer dan UUID sesuai DATABASE.md v2.2. Implementasi dan verifikasi skema dilakukan pada T1.1.
+  Catatan: PC-007 disetujui pengguna. Baseline security diterapkan dalam migrasi pembuatan objek sesuai DATABASE.md v2.3 bagian 9.7.1. Verifikasi hak akses efektif dilakukan sesuai bagian 9.7.3. Konfigurasi akses final tetap dilakukan pada T1.5.
 
-- [ ] **T1.2** [M] [M] Fungsi pembantu: `is_active_staff`, `is_admin`, `write_audit`, `notify_staff`
-  Ref: DATABASE 9.1 · ARCH 7.2
-  Selesai jika: fungsi berjalan sebagai `security definer` dengan `search_path = ''`; `write_audit` dan `notify_staff` tidak bisa dipanggil dari klien.
+- [ ] **T1.2** [M] [M] Fungsi pembantu: `is_active_staff`, `is_admin`, `write_audit`, `notify_staff`, dengan pembatasan hak eksekusi sesuai baseline security
+  Ref: DATABASE 9, 9.1, 9.7.3 · ARCH 7.2
+  Selesai jika: fungsi berjalan sebagai `security definer` dengan `search_path = ''`; `write_audit` dan `notify_staff` tidak bisa dipanggil dari klien; hak eksekusi seluruh fungsi baru dicabut dari `PUBLIC`, `anon`, dan `authenticated` dalam migrasi pembuatannya; verifikasi baseline security sesuai DATABASE 9.7.3 berhasil.
   Catatan: PC-002. Parameter `p_record_id` pada fungsi `write_audit` menggunakan tipe `text` sesuai DATABASE.md v2.2.
-- [ ] **T1.3** [M] [M] Trigger aset: kode aset otomatis (`asset_counters`) dan `validate_asset`
-  Ref: FR-09 · DATABASE 9.2, ARCH 9.3
-  Selesai jika: insert aset menghasilkan `AST-{tahun}-0001` dan seterusnya; tanggal beli masa depan, kategori nonaktif, dan lokasi nonaktif ditolak dengan kode `PT400` atau `PT409`.
-- [ ] **T1.4** [M] [M] Trigger audit CRUD (`audit_row_change`) untuk `assets`, `categories`, `locations`, `vendors`, `licenses`
-  Ref: FR-36 · DATABASE 9.2
-  Selesai jika: insert, update, dan delete tercatat di `audit_logs` dengan `user_id` pemanggil; perubahan status atau lokasi aset oleh RPC tidak tercatat ganda.
+  Catatan: PC-007. Hak eksekusi `is_active_staff` dan `is_admin` untuk `authenticated` diberikan pada T1.5. Fungsi internal `write_audit` dan `notify_staff` tetap tidak dapat dipanggil langsung oleh klien.
+- [ ] **T1.3** [M] [M] Trigger aset: kode aset otomatis (`asset_counters`) dan `validate_asset`, dengan pembatasan hak eksekusi fungsi trigger sesuai baseline security
+  Ref: FR-09 · DATABASE 9, 9.2, 9.7.3, ARCH 9.3
+  Selesai jika: insert aset menghasilkan `AST-{tahun}-0001` dan seterusnya; tanggal beli masa depan, kategori nonaktif, dan lokasi nonaktif ditolak dengan kode `PT400` atau `PT409`; hak eksekusi fungsi `assets_before_insert` dan `validate_asset` dicabut dari `PUBLIC`, `anon`, dan `authenticated` dalam migrasi pembuatannya; verifikasi baseline security sesuai DATABASE 9.7.3 berhasil.
+- [ ] **T1.4** [M] [M] Trigger audit CRUD (`audit_row_change`) untuk `assets`, `categories`, `locations`, `vendors`, `licenses`, dengan pembatasan hak eksekusi fungsi trigger sesuai baseline security
+  Ref: FR-36 · DATABASE 9, 9.2, 9.7.3
+  Selesai jika: insert, update, dan delete tercatat di `audit_logs` dengan `user_id` pemanggil; perubahan status atau lokasi aset oleh RPC tidak tercatat ganda; hak eksekusi fungsi `audit_row_change` dicabut dari `PUBLIC`, `anon`, dan `authenticated` dalam migrasi pembuatannya; verifikasi baseline security sesuai DATABASE 9.7.3 berhasil.
   Catatan: PC-002. Trigger `audit_row_change` menggunakan explicit casting `new.id::text` dan `old.id::text` saat memanggil `write_audit`.
-- [ ] **T1.5** [M] [L] Migrasi keamanan: RLS aktif di 12 tabel, cabut hak `anon`, `GRANT` per kolom, kebijakan RLS, dan hak eksekusi fungsi
-  Ref: FR-02 · DATABASE 9.7
-  Selesai jika: tanpa login semua tabel dan RPC ditolak; update langsung `status`, `kode_aset`, `location_id`, `pj_nama`, `deleted_at` ditolak; Staf TI tidak bisa membaca `audit_logs` dan profil pengguna lain.
+- [ ] **T1.5** [M] [L] Migrasi konfigurasi akses final: verifikasi baseline security, `GRANT` tabel dan per kolom, kebijakan RLS, dan hak eksekusi fungsi yang diizinkan
+  Ref: FR-02 · DATABASE 9, 9.7.1, 9.7.2, 9.7.3
+  Selesai jika: RLS tetap aktif pada seluruh 12 tabel SIAT; `anon` tidak memiliki hak akses efektif pada tabel, kolom, identity sequence, dan fungsi SIAT; `authenticated` hanya memiliki hak akses yang diizinkan sesuai DATABASE 9.7.2, termasuk pemeriksaan akses yang diwariskan melalui `PUBLIC` atau role lain; identity sequence dan fungsi internal tetap tidak dapat diakses langsung oleh klien; tanpa login semua tabel dan RPC SIAT ditolak; update langsung `status`, `kode_aset`, `location_id`, `pj_nama`, `deleted_at` ditolak; Staf TI tidak bisa membaca `audit_logs` dan profil pengguna lain; pengujian perilaku akses yang diizinkan dan ditolak sesuai aturan bisnis serta verifikasi final access configuration sesuai DATABASE 9.7.3 berhasil.
+  Catatan: PC-007. T1.5 melanjutkan baseline security yang diterapkan sejak T1.1 dan dipertahankan pada T1.2 sampai T1.4. Hak akses diberikan secara eksplisit sesuai DATABASE.md v2.3 bagian 9.7.2. Pengujian regresi keamanan dengan pgTAP tetap dilakukan pada T1.8.
 - [ ] **T1.6** [M] [S] Bucket Storage `asset-photos` (batas 2 MB, jpg dan png) dan kebijakan `storage.objects`
   Ref: FR-10 · DATABASE 9.8
   Selesai jika: pengguna aktif bisa mengunggah dan menghapus, tanpa login tidak bisa menulis, dan foto bisa dibaca lewat URL publik.
